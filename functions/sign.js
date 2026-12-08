@@ -53,6 +53,7 @@ export async function onRequest({ request, env }) {
   if (env.ALLOWED_ORIGIN && o && o !== env.ALLOWED_ORIGIN) return out({ error: 'origine refusée' }, 403);
   let b; try { b = await request.json(); } catch (e) { return out({ error: 'requête invalide' }, 400); }
   const codes = String(env.TEAM_CODES || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!codes.length) return out({ error: 'relais mal configuré : la variable TEAM_CODES est vide ou absente (projet Pages, environnement Production, puis redéployer)' }, 500);
   const given = String(b.code || '');
   if (!codes.some((c) => same(c, given))) return out({ error: 'code d\'équipe incorrect' }, 401);
   const method = METHODS[b.op];
