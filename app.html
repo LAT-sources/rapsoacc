@@ -242,6 +242,63 @@ body.point-selecting .c-label,body.multi-selecting .c-label{cursor:pointer}
 .xl-adv{margin-top:10px;font-size:12px}
 .xl-adv summary{cursor:pointer;font-weight:600;margin-bottom:6px}
 
+
+/* ===== Points : photos (2) et localisation sur un plan ===== */
+.pt-media{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.pt-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pt-ph{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#f6f6f6;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #000091;color:#000091;font-weight:600;font-size:13px;cursor:pointer;text-align:center}
+.pt-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pt-ph input{display:none}
+.pt-ph.add{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px;cursor:default;font-size:12px}
+.pt-ph.add .b{display:block;width:100%;text-align:center;padding:9px 4px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #000091;cursor:pointer;font-weight:600;font-size:12px;box-sizing:border-box}
+.pt-locprev{margin-bottom:2px}
+.pt-ph .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.66);color:#fff;font-size:15px;display:grid;place-items:center;padding:0;cursor:pointer}
+.pt-mbtn{height:44px;border:0;border-radius:10px;background:#fff;color:#000091;box-shadow:inset 0 0 0 1.5px #000091;font-weight:600;font-size:14px;cursor:pointer}
+.pt-locprev{position:relative;display:inline-block;align-self:flex-start;max-width:100%;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px #c9c9c9;line-height:0}
+.pt-locprev img{display:block;max-width:100%;max-height:150px}
+.pt-locprev .pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#e1000f;border:2px solid #fff;box-shadow:0 0 0 1px #e1000f}
+.pt-locname{font-size:12px;color:#555}
+#locModal{display:none;position:fixed;inset:0;z-index:1200;background:#fff;flex-direction:column}
+#locModal.open{display:flex}
+.lm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:2px solid #000091;font-weight:700;font-size:15px}
+.lm-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+.lm-bar select{flex:1 1 140px;min-width:0;height:40px;border:1px solid #929292;border-radius:8px;padding:0 8px;font-size:14px;background:#fff}
+.lm-btn{height:40px;padding:0 12px;border:0;border-radius:8px;background:#fff;color:#000091;box-shadow:inset 0 0 0 1.5px #000091;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.lm-btn.pri{background:#000091;color:#fff;box-shadow:none}
+.lm-btn.del{color:#c9191e;box-shadow:inset 0 0 0 1.5px #c9191e}
+.lm-btn input{display:none}
+#lmStage{position:relative;flex:1;min-height:0;overflow:hidden;background:#e9e9ee;touch-action:none;cursor:crosshair}
+#lmCanvas{position:absolute;left:0;top:0;transform-origin:0 0}
+#lmImg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#lmEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#555;padding:24px;font-size:15px}
+.lm-pin{position:absolute;width:0;height:0;transform:scale(var(--inv,1));transform-origin:0 0;pointer-events:none}
+.lm-pin b{position:absolute;left:0;bottom:7px;transform:translateX(-50%);min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:#e1000f;color:#fff;font:700 13px/28px Arial,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45);border:2px solid #fff;box-sizing:content-box}
+.lm-pin b::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#e1000f}
+.lm-pin.o b{background:#6a6a6a;min-width:22px;height:22px;line-height:22px;font-size:11px;border-radius:11px;opacity:.85}
+.lm-pin.o b::after{border-top-color:#6a6a6a}
+.lm-foot{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
+.lm-foot span{flex:1;font-size:12px;color:#555;line-height:1.3}
+#photoView{display:none;position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.92);place-items:center}
+#photoView.open{display:grid}
+#photoView img{max-width:100vw;max-height:100vh;object-fit:contain}
+#photoView button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#161616;font-size:20px}
+
+/* ===== Synchronisation (relais Filebase) ===== */
+#syncModal{display:none;position:fixed;inset:0;z-index:1250;background:rgba(22,22,22,.55);align-items:flex-end;justify-content:center}
+#syncModal.open{display:flex}
+#syncModal .sy-card{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(0,0,0,.3)}
+@media (min-width:721px){#syncModal{align-items:center}#syncModal .sy-card{border-radius:16px}}
+#syncModal h3{margin:0 0 4px;font-size:17px;color:#000091}
+#syncModal p.sy-note{margin:0 0 12px;font-size:12px;color:#555;line-height:1.4}
+#syncModal label{display:block;font-size:12px;font-weight:600;color:#3a3a3a;margin:10px 0 4px}
+#syncModal input{width:100%;box-sizing:border-box;height:44px;border:1px solid #929292;border-radius:8px;padding:0 10px;font-size:16px}
+.sy-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sy-btn{flex:1 1 140px;height:46px;border:0;border-radius:10px;background:#fff;color:#000091;box-shadow:inset 0 0 0 1.5px #000091;font-weight:700;font-size:14px;cursor:pointer}
+.sy-btn.pri{background:#000091;color:#fff;box-shadow:none}
+.sy-btn:disabled{opacity:.5}
+#syMsg{margin-top:12px;min-height:20px;font-size:13px;line-height:1.4;white-space:pre-wrap}
+#syMsg.ok{color:#18753c}#syMsg.err{color:#c9191e}
+#syncModal .sy-close{float:right;height:36px;padding:0 12px;border:0;border-radius:8px;background:#f0f0f0;font-weight:600}
 /* ===== Ajustements finaux : menu, barre de filtres, points, fenêtres ===== */
 .toolbar{gap:8px;align-items:center}
 .toolbar .tb-btn,.toolbar .menu-btn{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:8px}
@@ -901,9 +958,7 @@ table.rubriques tbody td{border-bottom-color:#e3e3e3}
   #btnClear{order:5;color:#555;font-size:0!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 5H9l-6 7 6 7h12z'/%3E%3Cpath d='m13 9 4 6M17 9l-4 6'/%3E%3C/svg%3E") center no-repeat}
   #mSheetBar{display:grid;grid-template-columns:1.05fr 1.5fr 48px 48px;gap:8px}
   .panel-bottom .tab[data-tab="reference"]{order:1}.panel-bottom .tab[data-tab="desc"]{order:2}.panel-bottom .tab[data-tab="libelle"]{order:3}.panel-bottom .tab[data-tab="obs"]{order:4}
-  .hm-chk{display:flex!important;align-items:center;justify-content:center;color:#000091!important}
-  .hm-chk:has(input:checked){background:#000091!important;color:#fff!important}
-  .hm-chk::after{color:inherit}
+  .hm-chk{display:flex!important;align-items:center;justify-content:center;color:#000091!important}.hm-chk::after{color:inherit}
   #btnClear{order:1}.hm-chk{order:2!important}#btnSO{order:3}#btnF{order:4}#btnD{order:5}
   .m-bt{box-shadow:inset 0 0 0 1.5px #000091;min-width:0;padding:0 6px}
   .m-bt.m-pri{box-shadow:none}
@@ -3967,6 +4022,7 @@ function renderPointsModal(){
     form = `<div><b>N°</b> <input type="number" min="1" value="${p.id}" onchange="changePointId(this.value)" style="width:70px"></div>
       <div><b>Titre</b></div><input type="text" value="${escAttr(p.title)}" oninput="curPoint().title=this.value">
       <div><b>Texte (annexe / remarque)</b></div><textarea oninput="curPoint().text=this.value">${esc(p.text)}</textarea>
+      ${pointMediaHtml(p)}
       <div class="pt-actions"><button onclick="startSelect(${p.id})">🎯 Sélectionner les rubriques</button><button onclick="deletePoint(${p.id})">🗑 Supprimer le point</button></div>
       <div class="pt-lbl">Rubriques concernées (${p.codes.length}) :</div><div class="pt-rlist">${conc || '<i>Aucune.</i>'}</div>`;
   }
@@ -4099,6 +4155,8 @@ function renderInfoPage(tab){
         <div class="export-buttons">
           <button id="btnExportPdf" onclick="exportPdf('exportMsg','btnExportPdf')">Imprimer le PDF</button>
           <button id="btnExportExcel" onclick="exportXlsx('exportMsg','btnExportExcel')">Télécharger l'Excel</button>
+          <button id="btnExportMedia" onclick="printMedia()">Photos et plans</button>
+          <button id="btnSync" onclick="openSync()">Synchronisation</button>
         </div>
         <div class="export-msg" id="exportMsg"></div>
       </div>
@@ -5540,6 +5598,419 @@ initSommaire();
     var f = window[n]; if (typeof f !== 'function') return;
     window[n] = function(){ var a = arguments, t = this; return anchored(function(){ return f.apply(t, a); }); };
   });
+})();
+</script>
+<script>
+/* =====  POINTS : 2 photos + localisation sur un plan  =====
+   Les images sont réduites puis gardées dans le navigateur (IndexedDB « adapth », clés ph:… et pl:…).
+   Le point ne retient que les identifiants : p.photos = [id|null, id|null], p.loc = {plan, x, y} (x, y en % du plan).
+   La liste des plans importés est dans reportInfo.plans = [{id, name}].                                   */
+(function(){
+  var CACHE = {};
+  function locsOf(p){ return p.locs || (p.loc ? [p.loc] : []); }
+  window.locsOf = locsOf;
+  function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  window.mediaGet = async function(k){ if (CACHE[k]) return CACHE[k]; try { var v = await kvGet(k); if (v) CACHE[k] = v; return v || null; } catch (e) { return null; } };
+  window.mediaPut = async function(k, v){ CACHE[k] = v; await kvSet(k, v); };
+  window.mediaDel = async function(k){ delete CACHE[k]; try { var db = await idbOpen(); db.transaction('kv', 'readwrite').objectStore('kv')['delete'](k); } catch (e) {} };
+  window.hydrateMedia = function(root){
+    (root || document).querySelectorAll('img[data-mid]').forEach(function(im){ window.mediaGet(im.getAttribute('data-mid')).then(function(v){ if (v) im.src = v; }); });
+  };
+  function loadImg(src){ return new Promise(function(ok, ko){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ ko(new Error('image illisible')); }; i.src = src; }); }
+  async function shrink(file, max, q){
+    var url = URL.createObjectURL(file);
+    try {
+      var im = await loadImg(url), k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function pdfToImage(file){
+    var B = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    if (!window.pdfjsLib) { await loadScript(B + 'pdf.min.js'); window.pdfjsLib.GlobalWorkerOptions.workerSrc = B + 'pdf.worker.min.js'; }
+    var doc = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, n = 1;
+    if (doc.numPages > 1) { var a = prompt('Ce PDF compte ' + doc.numPages + ' pages. Quelle page utiliser comme plan ?', '1'); if (a === null) throw new Error('annulé'); n = Math.min(doc.numPages, Math.max(1, parseInt(a, 10) || 1)); }
+    var page = await doc.getPage(n), v0 = page.getViewport({ scale: 1 }), sc = Math.min(3, 2400 / Math.max(v0.width, v0.height)), vp = page.getViewport({ scale: sc });
+    var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: vp }).promise;
+    return c.toDataURL('image/jpeg', 0.88);
+  }
+
+  /* ---------- photos ---------- */
+  window.pointMediaHtml = function(p){
+    var ph = p.photos || [null, null];
+    function slot(i){
+      if (ph[i]) return '<div class="pt-ph" onclick="viewPhoto(\'' + ph[i] + '\')"><img data-mid="ph:' + ph[i] + '" alt="Photo ' + (i + 1) + '"><button type="button" class="x" aria-label="Retirer la photo ' + (i + 1) + '" onclick="event.stopPropagation();removePhoto(' + p.id + ',' + i + ')">✕</button></div>';
+      return '<label class="pt-ph"><span>＋ Photo ' + (i + 1) + '</span><input type="file" accept="image/*,application/pdf" onchange="addPhoto(' + p.id + ',' + i + ',this)"></label>';
+    }
+    var ls = locsOf(p), groups = {}, order = [];
+    ls.forEach(function(l){ if (!groups[l.plan]) { groups[l.plan] = []; order.push(l.plan); } groups[l.plan].push(l); });
+    var prev = order.map(function(pid){
+      var plan = (reportInfo.plans || []).filter(function(x){ return x.id === pid; })[0]; if (!plan) return '';
+      return '<div class="pt-locprev"><img data-mid="pl:' + plan.id + '" alt="Plan">' + groups[pid].map(function(l){ return '<span class="pin" style="left:' + l.x + '%;top:' + l.y + '%"></span>'; }).join('') + '</div><div class="pt-locname">' + esc(plan.name) + ' · ' + groups[pid].length + ' épingle' + (groups[pid].length > 1 ? 's' : '') + '</div>';
+    }).join('');
+    return '<div class="pt-media"><div class="pt-lbl">Photos (2 maximum)</div><div class="pt-photos">' + slot(0) + slot(1) + '</div><div class="pt-lbl">Localisation</div>' + prev +
+      '<button type="button" class="pt-mbtn" onclick="openLocator(' + p.id + ')">📍 ' + (ls.length ? 'Modifier les localisations' : 'Localiser sur un plan') + '</button></div>';
+  };
+  window.addPhoto = async function(pid, slot, input){
+    var f = input.files && input.files[0]; input.value = ''; if (!f) return;
+    if (!/^image\//i.test(f.type)) { alert('Choisissez une photo (image), pas un document.'); return; }
+    try {
+      var data = await shrink(f, 1280, 0.72), id = newId(), p = points.filter(function(x){ return x.id === pid; })[0]; if (!p) return;
+      await window.mediaPut('ph:' + id, data);
+      p.photos = p.photos || [null, null]; if (p.photos[slot]) window.mediaDel('ph:' + p.photos[slot]);
+      p.photos[slot] = id; renderPointsModal();
+    } catch (e) { alert('Photo impossible : ' + (e.message || e)); }
+  };
+  window.removePhoto = function(pid, slot){
+    var p = points.filter(function(x){ return x.id === pid; })[0]; if (!p || !p.photos || !p.photos[slot]) return;
+    if (!confirm('Retirer la photo ' + (slot + 1) + ' du point ' + pid + ' ?')) return;
+    window.mediaDel('ph:' + p.photos[slot]); p.photos[slot] = null; renderPointsModal();
+  };
+  window.viewPhoto = async function(id){
+    var v = el('photoView');
+    if (!v) { v = document.createElement('div'); v.id = 'photoView'; v.innerHTML = '<img alt="Photo"><button type="button" aria-label="Fermer">✕</button>'; document.body.appendChild(v); v.addEventListener('click', function(){ v.classList.remove('open'); }); }
+    var d = await window.mediaGet('ph:' + id); if (!d) return; v.querySelector('img').src = d; v.classList.add('open');
+  };
+
+  /* ---------- localisation sur un plan ---------- */
+  var LOC = null;
+  function ptOf(){ return points.filter(function(x){ return x.id === LOC.pid; })[0]; }
+  function build(){
+    if (el('locModal')) return;
+    var m = document.createElement('div'); m.id = 'locModal';
+    m.innerHTML = '<div class="lm-head"><span id="lmTitle"></span><button type="button" class="lm-btn" id="lmClose">Fermer</button></div>' +
+      '<div class="lm-bar"><select id="lmSel" aria-label="Plan"></select><label class="lm-btn">＋ Plan<input type="file" id="lmFile" accept="image/*,application/pdf"></label><button type="button" class="lm-btn del" id="lmDelPlan">Supprimer ce plan</button></div>' +
+      '<div id="lmStage"><div id="lmCanvas"><img id="lmImg" alt="Plan" draggable="false"></div><div id="lmEmpty">Importez un plan (image ou PDF) avec « ＋ Plan », puis touchez-le pour poser l’épingle.</div></div>' +
+      '<div class="lm-foot"><span id="lmHint">Touchez le plan pour poser l’épingle. Deux doigts pour zoomer.</span><button type="button" class="lm-btn" id="lmClear">Retirer les épingles</button><button type="button" class="lm-btn pri" id="lmOk">Terminer</button></div>';
+    document.body.appendChild(m);
+    var close = function(){ m.classList.remove('open'); LOC = null; renderPointsModal(); };
+    el('lmClose').onclick = close; el('lmOk').onclick = close;
+    el('lmSel').onchange = function(){ LOC.planId = this.value || null; showPlan(); };
+    el('lmFile').onchange = async function(){
+      var f = this.files[0]; this.value = ''; if (!f) return;
+      try {
+        var data = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? await pdfToImage(f) : await shrink(f, 2400, 0.85), id = newId();
+        await window.mediaPut('pl:' + id, data);
+        reportInfo.plans = reportInfo.plans || []; reportInfo.plans.push({ id: id, name: f.name.replace(/\.[^.]+$/, '') });
+        LOC.planId = id; fillSel(); showPlan();
+      } catch (e) { if (e && e.message !== 'annulé') alert('Plan impossible : ' + (e.message || e)); }
+    };
+    el('lmDelPlan').onclick = function(){
+      if (!LOC.planId || !confirm('Supprimer ce plan ? Les épingles posées dessus seront retirées.')) return;
+      points.forEach(function(p){ if (locsOf(p).length) { p.locs = locsOf(p).filter(function(l){ return l.plan !== LOC.planId; }); delete p.loc; } });
+      window.mediaDel('pl:' + LOC.planId);
+      reportInfo.plans = (reportInfo.plans || []).filter(function(x){ return x.id !== LOC.planId; });
+      LOC.planId = reportInfo.plans[0] ? reportInfo.plans[0].id : null; fillSel(); showPlan();
+    };
+    el('lmClear').onclick = function(){ var p = ptOf(); if (!p) return; p.locs = locsOf(p).filter(function(l){ return l.plan !== LOC.planId; }); delete p.loc; drawPins(); };
+    /* gestes : un doigt = déplacer, deux doigts / molette = zoom, simple toucher = épingle */
+    var st = el('lmStage'), ptrs = {}, n = 0, moved = false, t0 = 0, g0 = null, lastD = 0;
+    function dist(){ var k = Object.keys(ptrs); if (k.length < 2) return 0; var a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+    function mid(){ var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    st.addEventListener('pointerdown', function(e){ if (!LOC || !LOC.iw) return; st.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; n = Object.keys(ptrs).length; moved = n > 1; t0 = Date.now(); g0 = { x: e.clientX, y: e.clientY }; if (n === 2) lastD = dist(); });
+    st.addEventListener('pointermove', function(e){
+      if (!ptrs[e.pointerId]) return; var prev = ptrs[e.pointerId]; ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (n === 1) { if (!moved && Math.hypot(e.clientX - g0.x, e.clientY - g0.y) > 8) moved = true; if (moved) { LOC.tx += e.clientX - prev.x; LOC.ty += e.clientY - prev.y; apply(); } }
+      else if (n === 2) { var d = dist(), c = mid(); if (lastD) zoomAt(c.x, c.y, d / lastD); lastD = d; }
+    });
+    function up(e){
+      if (!ptrs[e.pointerId]) return;
+      if (n === 1 && !moved && Date.now() - t0 < 600) place(e.clientX, e.clientY);
+      delete ptrs[e.pointerId]; n = Object.keys(ptrs).length; if (n < 2) lastD = 0; if (n === 1) { moved = true; }
+    }
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    st.addEventListener('wheel', function(e){ if (!LOC || !LOC.iw) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+    window.addEventListener('resize', function(){ if (LOC && LOC.iw) fit(); });
+  }
+  function fillSel(){
+    var pl = reportInfo.plans || [], s = el('lmSel');
+    s.innerHTML = pl.length ? pl.map(function(x){ return '<option value="' + x.id + '"' + (x.id === LOC.planId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') : '<option value="">Aucun plan</option>';
+    el('lmDelPlan').style.display = pl.length ? '' : 'none';
+  }
+  function apply(){ var c = el('lmCanvas'); c.style.transform = 'translate(' + LOC.tx + 'px,' + LOC.ty + 'px) scale(' + LOC.s + ')'; c.style.setProperty('--inv', String(1 / LOC.s)); }
+  function fit(){
+    var st = el('lmStage'), w = st.clientWidth, h = st.clientHeight;
+    LOC.min = Math.min(w / LOC.iw, h / LOC.ih); LOC.s = LOC.min; LOC.tx = (w - LOC.iw * LOC.s) / 2; LOC.ty = (h - LOC.ih * LOC.s) / 2; apply();
+  }
+  function zoomAt(cx, cy, f){
+    var r = el('lmStage').getBoundingClientRect(), px = cx - r.left, py = cy - r.top, ns = Math.max(LOC.min * 0.9, Math.min(LOC.s * f, LOC.min * 14)), k = ns / LOC.s;
+    LOC.tx = px - (px - LOC.tx) * k; LOC.ty = py - (py - LOC.ty) * k; LOC.s = ns; apply();
+  }
+  function place(cx, cy){
+    var r = el('lmStage').getBoundingClientRect(), p = ptOf(); if (!p || !LOC.planId) return;
+    var mx = cx - r.left, my = cy - r.top, x = (mx - LOC.tx) / LOC.s / LOC.iw * 100, y = (my - LOC.ty) / LOC.s / LOC.ih * 100;
+    var ls = locsOf(p).slice(), hit = -1;
+    ls.forEach(function(l, k){   /* un toucher sur une épingle existante la retire */
+      if (l.plan !== LOC.planId) return;
+      var sx = LOC.tx + l.x / 100 * LOC.iw * LOC.s, sy = LOC.ty + l.y / 100 * LOC.ih * LOC.s;
+      if (Math.hypot(mx - sx, my - (sy - 18)) < 26 || Math.hypot(mx - sx, my - sy) < 18) hit = k;
+    });
+    if (hit >= 0) ls.splice(hit, 1);
+    else { if (x < 0 || x > 100 || y < 0 || y > 100) return; ls.push({ plan: LOC.planId, x: +x.toFixed(2), y: +y.toFixed(2) }); }
+    p.locs = ls; delete p.loc; drawPins();
+  }
+  function drawPins(){
+    var c = el('lmCanvas'); Array.prototype.slice.call(c.querySelectorAll('.lm-pin')).forEach(function(e){ e.remove(); });
+    var mine = 0;
+    points.forEach(function(q){
+      locsOf(q).forEach(function(l){
+        if (l.plan !== LOC.planId) return; if (q.id === LOC.pid) mine++;
+        var d = document.createElement('div'); d.className = 'lm-pin' + (q.id === LOC.pid ? '' : ' o');
+        d.style.left = (l.x / 100 * LOC.iw) + 'px'; d.style.top = (l.y / 100 * LOC.ih) + 'px'; d.innerHTML = '<b>' + q.id + '</b>'; c.appendChild(d);
+      });
+    });
+    var tot = locsOf(ptOf()).length;
+    el('lmHint').textContent = (mine ? mine + ' épingle' + (mine > 1 ? 's' : '') + ' ici' : 'Aucune épingle ici') + (tot > mine ? ' (' + tot + ' au total)' : '') + ' · touchez pour ajouter ou retirer';
+  }
+  async function showPlan(){
+    var im = el('lmImg'), has = !!LOC.planId, d = has ? await window.mediaGet('pl:' + LOC.planId) : null;
+    el('lmEmpty').style.display = d ? 'none' : 'grid'; LOC.iw = 0;
+    if (!d) { im.removeAttribute('src'); Array.prototype.slice.call(el('lmCanvas').querySelectorAll('.lm-pin')).forEach(function(e){ e.remove(); }); return; }
+    var i = await loadImg(d); LOC.iw = i.naturalWidth; LOC.ih = i.naturalHeight;
+    var c = el('lmCanvas'); c.style.width = LOC.iw + 'px'; c.style.height = LOC.ih + 'px'; im.src = d;
+    fit(); drawPins();
+  }
+  window.openLocator = function(pid){
+    var p = points.filter(function(x){ return x.id === pid; })[0]; if (!p) return;
+    build(); reportInfo.plans = reportInfo.plans || [];
+    LOC = { pid: pid, planId: (locsOf(p)[0] && locsOf(p)[0].plan) || (reportInfo.plans[0] && reportInfo.plans[0].id) || null, s: 1, tx: 0, ty: 0, iw: 0, ih: 0, min: 1 };
+    el('lmTitle').textContent = 'Localisation – Point ' + pid + (p.title ? ' · ' + p.title : '');
+    el('locModal').classList.add('open'); fillSel(); showPlan();
+  };
+
+  /* ---------- planche imprimable : photos + plan avec épingle, par point ---------- */
+  async function plansWithPins(p){
+    var out = [], groups = {}, order = [];
+    locsOf(p).forEach(function(l){ if (!groups[l.plan]) { groups[l.plan] = []; order.push(l.plan); } groups[l.plan].push(l); });
+    for (var a = 0; a < order.length; a++) {
+      var pl = (reportInfo.plans || []).filter(function(x){ return x.id === order[a]; })[0]; if (!pl) continue;
+      var d = await window.mediaGet('pl:' + pl.id); if (!d) continue;
+      var i = await loadImg(d), k = Math.min(1, 1300 / i.naturalWidth), c = document.createElement('canvas');
+      c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+      var x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height);
+      groups[pl.id].forEach(function(l){
+        var px = l.x / 100 * c.width, py = l.y / 100 * c.height, r = Math.max(14, c.width * 0.016);
+        x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = '#e1000f'; x.fill(); x.lineWidth = Math.max(2, r / 5); x.strokeStyle = '#fff'; x.stroke();
+        x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(r * 1.1) + 'px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(p.id), px, py + 1);
+      });
+      out.push({ img: c.toDataURL('image/jpeg', 0.85), name: pl.name });
+    }
+    return out;
+  }
+  window.printMedia = async function(){
+    var pts = points.slice().sort(function(a, b){ return a.id - b.id; }).filter(function(p){ return (p.photos || []).some(Boolean) || locsOf(p).length; });
+    if (!pts.length) { alert('Aucun point ne comporte de photo ni de localisation.'); return; }
+    var w = window.open('', '_blank'); if (!w) { alert('Autorisez les fenêtres pop-up pour imprimer.'); return; }
+    w.document.write('<p style="font:16px Arial;padding:20px">Préparation de la planche…</p>');
+    var h = '';
+    for (var a = 0; a < pts.length; a++) {
+      var p = pts[a], ph = [];
+      for (var j = 0; j < 2; j++) { var id = (p.photos || [])[j]; if (id) { var v = await window.mediaGet('ph:' + id); if (v) ph.push(v); } }
+      var pls = await plansWithPins(p), tx = (p.text || '').trim();
+      h += '<section><h2>Point ' + p.id + (p.title ? ' – ' + esc(p.title) : '') + '</h2>' + (tx ? '<p>' + esc(tx).replace(/\n/g, '<br>') + '</p>' : '') +
+        (ph.length ? '<div class="ph">' + ph.map(function(v){ return '<img src="' + v + '">'; }).join('') + '</div>' : '') +
+        pls.map(function(pl){ return '<figure><img class="pl" src="' + pl.img + '"><figcaption>Localisation – ' + esc(pl.name) + '</figcaption></figure>'; }).join('') + '</section>';
+    }
+    var head = esc(reportInfo.affaire || 'Photos et plans');
+    w.document.open();
+    w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Photos et plans – ' + head + '</title><style>' +
+      'body{font:13px Arial,sans-serif;color:#161616;margin:18px}h1{font-size:18px;margin:0 0 12px;color:#000091}h2{font-size:15px;margin:0 0 6px}section{break-inside:avoid;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid #ccc}' +
+      '.ph{display:flex;gap:10px}.ph img{width:49%;max-height:300px;object-fit:contain;background:#f3f3f3}figure{margin:10px 0 0}.pl{max-width:100%;max-height:420px;border:1px solid #bbb}figcaption{font-size:11px;color:#555}p{margin:0 0 8px}' +
+      '@media print{body{margin:8mm}}</style></head><body><h1>Photos et plans – ' + head + '</h1>' + h + '</body></html>');
+    w.document.close(); setTimeout(function(){ try { w.focus(); w.print(); } catch (e) {} }, 600);
+  };
+
+  /* ---------- nettoyage, rendu, fichier JSON du dossier ---------- */
+  var _rpm = window.renderPointsModal;
+  window.renderPointsModal = function(){ var r = _rpm.apply(this, arguments); window.hydrateMedia(el('pointsBody')); return r; };
+  var _dp = window.deletePoint;
+  window.deletePoint = function(id){
+    var p = points.filter(function(x){ return x.id === id; })[0], ph = p && p.photos ? p.photos.slice() : [];
+    var r = _dp.apply(this, arguments);
+    if (!points.some(function(x){ return x.id === id; })) ph.forEach(function(i){ if (i) window.mediaDel('ph:' + i); });
+    return r;
+  };
+  window.saveJsonLocal = async function(){
+    try { saveTabContent(); } catch (e) {}
+    var media = {}, keys = [];
+    points.forEach(function(p){ (p.photos || []).forEach(function(i){ if (i) keys.push('ph:' + i); }); });
+    (reportInfo.plans || []).forEach(function(pl){ keys.push('pl:' + pl.id); });
+    for (var k = 0; k < keys.length; k++) { var v = await window.mediaGet(keys[k]); if (v) media[keys[k]] = v; }
+    var data = { app: 'RAPSOACC', v: 1, exportedAt: new Date().toISOString(), nodes: nodesState, points: points, info: reportInfo, media: media };
+    var name = 'RAPSOACC_' + (((reportInfo.affaire || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\-]+/g, '_')) || 'dossier') + '_' + new Date().toISOString().slice(0, 10) + '.json';
+    downloadBlob(name, new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  };
+  window.openJsonLocal = function(){
+    if (typeof RO !== 'undefined' && RO) { alert('Dossier archivé : lecture seule.'); return; }
+    var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = async function(){
+      var f = i.files[0]; if (!f) return;
+      try {
+        var d = JSON.parse(await f.text());
+        if (!d || typeof d.nodes !== 'object' || !Array.isArray(d.points || [])) throw new Error('format');
+        if (!confirm('Remplacer toutes les données de ce dossier par celles du fichier « ' + f.name + ' » ?')) return;
+        nodesState = d.nodes || {}; points = d.points || []; reportInfo = d.info || {}; if (!reportInfo.versions) reportInfo.versions = [];
+        try { curPointId = points.length ? points[0].id : null; } catch (e) {}
+        var m = d.media || {}; for (var k in m) { if (Object.prototype.hasOwnProperty.call(m, k)) { try { await window.mediaPut(k, m[k]); } catch (e) {} } }
+        refreshAllUI(); updateDots();
+      } catch (e) { alert('Fichier JSON invalide : ce n\'est pas un dossier RAPSOACC.'); }
+    };
+    i.click();
+  };
+})();
+</script>
+<script>
+/* =====  SYNCHRONISATION : dossier + photos + plans  <->  bucket Filebase, via le relais (relais/worker.js)  =====
+   Aucune clé dans l'appli : le relais délivre des liens signés de 10 minutes. Réglages gardés dans cet appareil.      */
+(function(){
+  var CFG_KEY = 'adapth_sync';
+  function cfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { return {}; } }
+  function setCfg(c){ try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {} }
+  function relayUrl(c){ var r = String(c.relay || '').trim().replace(/\/+$/, ''); return r || (/^https?:$/.test(location.protocol) ? location.origin : ''); }   /* vide = le relais /sign du même site (Cloudflare Pages) */
+  function dossierId(c){ return String(c.dossier || '').trim().replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 60); }
+  function ready(){ var c = cfg(); return !!(relayUrl(c) && String(c.code || '').trim() && dossierId(c)); }
+  function upKey(){ return 'adapth_up_' + dossierId(cfg()); }
+  function upSet(){ try { return JSON.parse(localStorage.getItem(upKey()) || '{}'); } catch (e) { return {}; } }
+  function upMark(k){ var u = upSet(); u[k] = 1; try { localStorage.setItem(upKey(), JSON.stringify(u)); } catch (e) {} }
+  function lastKey(){ return 'adapth_last_' + dossierId(cfg()); }
+  function remoteKey(k){ return 'd/' + dossierId(cfg()) + '/' + k.replace(':', '/') + '.jpg'; }
+  var JSON_KEY = function(){ return 'd/' + dossierId(cfg()) + '/dossier.json'; };
+
+  async function sign(op, key){
+    var c = cfg(), r;
+    try { r = await fetch(relayUrl(c) + '/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: String(c.code).trim(), op: op, key: key }) }); }
+    catch (e) { throw new Error('relais injoignable (réseau ou adresse)'); }
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.url) throw new Error(j.error || ('relais : erreur ' + r.status));
+    return j.url;
+  }
+  async function putBlob(key, blob, type){
+    var url = await sign('put', key), r;
+    try { r = await fetch(url, { method: 'PUT', body: blob, headers: { 'Content-Type': type } }); } catch (e) { throw new Error('envoi impossible (réseau ou CORS du bucket)'); }
+    if (!r.ok) throw new Error('envoi refusé (' + r.status + ')');
+  }
+  async function getBlob(key){
+    var url = await sign('get', key), r;
+    try { r = await fetch(url); } catch (e) { throw new Error('lecture impossible (réseau ou CORS du bucket)'); }
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('lecture refusée (' + r.status + ')');
+    return await r.blob();
+  }
+  function dataToBlob(d){ var m = /^data:([^;]+);base64,(.*)$/.exec(d), bin = atob(m[2]), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+  function blobToData(b){ return new Promise(function(ok, ko){ var f = new FileReader(); f.onload = function(){ ok(f.result); }; f.onerror = function(){ ko(new Error('lecture')); }; f.readAsDataURL(b); }); }
+  function mediaKeys(){
+    var ks = [];
+    points.forEach(function(p){ (p.photos || []).forEach(function(i){ if (i) ks.push('ph:' + i); }); });
+    (reportInfo.plans || []).forEach(function(pl){ ks.push('pl:' + pl.id); });
+    return ks;
+  }
+
+  /* envoi des photos / plans pas encore sur le serveur */
+  var busy = false;
+  async function uploadPending(onProgress){
+    if (busy) return 0; busy = true; var n = 0;
+    try {
+      var todo = mediaKeys().filter(function(k){ return !upSet()[k]; });
+      for (var i = 0; i < todo.length; i++) {
+        var v = await window.mediaGet(todo[i]); if (!v) continue;
+        await putBlob(remoteKey(todo[i]), dataToBlob(v), 'image/jpeg'); upMark(todo[i]); n++;
+        if (onProgress) onProgress(i + 1, todo.length);
+      }
+    } finally { busy = false; }
+    return n;
+  }
+  window.syncUploadPending = uploadPending;
+
+  function payload(){ return { app: 'RAPSOACC', v: 1, exportedAt: new Date().toISOString(), nodes: nodesState, points: points, info: reportInfo }; }
+  async function readRemoteJson(){
+    var b = await getBlob(JSON_KEY()); if (!b) return null;
+    return JSON.parse(await b.text());
+  }
+  function persistLocal(){ try { localStorage.setItem('adapth_attestation_v18', JSON.stringify({ v: 2, nodes: nodesState, points: points, info: reportInfo })); } catch (e) {} }
+
+  /* ---------- interface ---------- */
+  function msg(t, cls){ var m = el('syMsg'); m.className = cls || ''; m.textContent = t; }
+  function lock(on){ ['syTest', 'syPush', 'syPull'].forEach(function(i){ el(i).disabled = on; }); }
+  function readFields(){ var c = { relay: el('syRelay').value, code: el('syCode').value, dossier: el('syDossier').value }; setCfg(c); return c; }
+  function build(){
+    if (el('syncModal')) return;
+    var m = document.createElement('div'); m.id = 'syncModal';
+    m.innerHTML = '<div class="sy-card" role="dialog" aria-modal="true"><button type="button" class="sy-close" id="syClose">Fermer</button><h3>Synchronisation</h3>' +
+      '<p class="sy-note">Envoie le dossier, les photos et les plans vers le serveur de l’équipe, ou les récupère. Une seule personne modifie un dossier à la fois.</p>' +
+      '<label for="syRelay">Adresse du relais (facultatif)</label><input id="syRelay" type="url" inputmode="url" autocomplete="off" placeholder="Laisser vide : relais de ce site (/sign)">' +
+      '<label for="syCode">Code d’équipe</label><input id="syCode" type="password" autocomplete="off">' +
+      '<label for="syDossier">Code du dossier (le même pour toute l’équipe)</label><input id="syDossier" type="text" autocomplete="off" placeholder="ex. JB000-26-026">' +
+      '<div class="sy-row"><button type="button" class="sy-btn" id="syTest">Tester la connexion</button></div>' +
+      '<div class="sy-row"><button type="button" class="sy-btn pri" id="syPush">Envoyer le dossier</button><button type="button" class="sy-btn" id="syPull">Récupérer le dossier</button></div>' +
+      '<div id="syMsg" role="status"></div></div>';
+    document.body.appendChild(m);
+    el('syClose').onclick = function(){ m.classList.remove('open'); };
+    m.addEventListener('click', function(e){ if (e.target === m) m.classList.remove('open'); });
+    ['syRelay', 'syCode', 'syDossier'].forEach(function(i){ el(i).addEventListener('input', readFields); });
+    el('syTest').onclick = async function(){
+      var c = readFields(); if (!ready()) { msg('Renseignez les trois champs.', 'err'); return; }
+      lock(true); msg('Test en cours…');
+      try { await sign('get', JSON_KEY()); var r = await fetch(relayUrl(c) + '/'); msg('Relais joignable, code accepté.' + (r.ok ? '' : ''), 'ok'); }
+      catch (e) { msg('Échec : ' + e.message, 'err'); }
+      lock(false);
+    };
+    el('syPush').onclick = async function(){
+      readFields(); if (!ready()) { msg('Renseignez les trois champs.', 'err'); return; }
+      lock(true);
+      try {
+        try { saveTabContent(); } catch (e) {}
+        msg('Vérification du serveur…');
+        var remote = null; try { remote = await readRemoteJson(); } catch (e) { if (!/refus|lecture/.test(e.message)) throw e; }
+        var last = localStorage.getItem(lastKey()) || '';
+        if (remote && remote.exportedAt && remote.exportedAt > last && !confirm('Le dossier du serveur a été modifié depuis votre dernière synchronisation (' + new Date(remote.exportedAt).toLocaleString('fr-FR') + ').\nL’écraser avec la version de cet appareil ?')) { msg('Envoi annulé.'); lock(false); return; }
+        var n = await uploadPending(function(i, t){ msg('Photos et plans : ' + i + ' / ' + t + '…'); });
+        var d = payload(); await putBlob(JSON_KEY(), new Blob([JSON.stringify(d)], { type: 'application/json' }), 'application/json');
+        localStorage.setItem(lastKey(), d.exportedAt);
+        msg('Dossier envoyé (' + points.length + ' point' + (points.length > 1 ? 's' : '') + (n ? ', ' + n + ' image' + (n > 1 ? 's' : '') + ' envoyée' + (n > 1 ? 's' : '') : '') + ').', 'ok');
+      } catch (e) { msg('Échec : ' + e.message, 'err'); }
+      lock(false);
+    };
+    el('syPull').onclick = async function(){
+      readFields(); if (!ready()) { msg('Renseignez les trois champs.', 'err'); return; }
+      lock(true); msg('Lecture du serveur…');
+      try {
+        var d = await readRemoteJson();
+        if (!d) { msg('Aucun dossier « ' + dossierId(cfg()) + ' » sur le serveur. Utilisez d’abord « Envoyer le dossier ».', 'err'); lock(false); return; }
+        if (!confirm('Remplacer le dossier de cet appareil par celui du serveur (' + new Date(d.exportedAt).toLocaleString('fr-FR') + ') ?')) { msg('Récupération annulée.'); lock(false); return; }
+        nodesState = d.nodes || {}; points = d.points || []; reportInfo = d.info || {}; if (!reportInfo.versions) reportInfo.versions = [];
+        mediaKeys().forEach(upMark);   /* ces images viennent du serveur : rien à renvoyer */
+        try { curPointId = points.length ? points[0].id : null; } catch (e) {}
+        persistLocal(); localStorage.setItem(lastKey(), d.exportedAt);
+        refreshAllUI(); try { updateDots(); } catch (e) {}
+        msg('Dossier récupéré. Les photos et plans se téléchargent à l’ouverture.', 'ok');
+      } catch (e) { msg('Échec : ' + e.message, 'err'); }
+      lock(false);
+    };
+  }
+  window.openSync = function(){
+    build(); var c = cfg();
+    el('syRelay').value = c.relay || ''; el('syCode').value = c.code || ''; el('syDossier').value = c.dossier || (reportInfo && (reportInfo.reference || reportInfo.ref) || '');
+    msg(''); el('syncModal').classList.add('open');
+  };
+
+  /* images absentes de cet appareil : on les télécharge à la demande */
+  var _mg = window.mediaGet;
+  window.mediaGet = async function(k){
+    var v = await _mg(k); if (v || !/^(ph|pl):/.test(k) || !ready() || !navigator.onLine) return v;
+    try { var b = await getBlob(remoteKey(k)); if (b) { v = await blobToData(b); await kvSet(k, v); upMark(k); return v; } } catch (e) {}
+    return null;
+  };
+  /* envoi automatique en arrière-plan des nouvelles images */
+  var _mp = window.mediaPut, timer = null;
+  window.mediaPut = async function(k, v){
+    var r = await _mp(k, v);
+    if (/^(ph|pl):/.test(k) && ready()) { clearTimeout(timer); timer = setTimeout(function(){ if (navigator.onLine) uploadPending().catch(function(){}); }, 1500); }
+    return r;
+  };
+  window.addEventListener('online', function(){ if (ready()) uploadPending().catch(function(){}); });
 })();
 </script>
 </body>
