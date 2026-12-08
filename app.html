@@ -5869,7 +5869,7 @@ initSommaire();
   var CFG_KEY = 'adapth_sync';
   function cfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { return {}; } }
   function setCfg(c){ try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {} }
-  function relayUrl(c){ var r = String(c.relay || '').trim().replace(/\/+$/, ''); return r || (/^https?:$/.test(location.protocol) ? location.origin : ''); }   /* vide = le relais /sign du même site (Cloudflare Pages) */
+  function relayUrl(c){ var r = String(c.relay || '').trim().replace(/\/+$/, '').replace(/\/sign$/i, '');   /* tolère une adresse saisie avec /sign */ return r || (/^https?:$/.test(location.protocol) ? location.origin : ''); }   /* vide = le relais /sign du même site (Cloudflare Pages) */
   function dossierId(c){ return String(c.dossier || '').trim().replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 60); }
   function ready(){ var c = cfg(); return !!(relayUrl(c) && String(c.code || '').trim() && dossierId(c)); }
   function upKey(){ return 'adapth_up_' + dossierId(cfg()); }
