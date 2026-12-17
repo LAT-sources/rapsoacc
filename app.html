@@ -671,25 +671,45 @@ body.point-selecting .c-label,body.multi-selecting .c-label{cursor:pointer}
 .doc-count{font-size:11.5px;color:#667085;margin:6px 0}
 .doc-count.full{color:#b54708;font-weight:600}
   
-/* La zone Rubriques concernées s'étire en hauteur comme sur mobile */
-#pointsModal .pt-wrap{align-items:stretch}
+/* ===== Fenêtre Ajouter/Modifier des points : colonne Rubriques étirée ===== */
+#pointsModal .modal{
+  height:88vh;              /* donne une hauteur fixe au modal */
+  max-height:88vh;
+}
+#pointsModal .modal-body{
+  display:flex;             /* le body devient flex */
+  flex-direction:column;
+  min-height:0;             /* indispensable pour que ça rétrécisse */
+  overflow:hidden;          /* le scroll se fait dans les colonnes */
+}
+#pointsModal .pt-wrap{
+  flex:1 1 auto;            /* remplit tout le body */
+  min-height:0;
+  align-items:stretch;      /* les 2 colonnes ont la même hauteur */
+  height:auto;
+}
 #pointsModal .pt-left{
   display:flex;
   flex-direction:column;
   min-height:0;
-  max-height:100%;
+  height:100%;
+  overflow:hidden;          /* la liste scrolle à l'intérieur */
 }
-#pointsModal .pt-left .pt-list,
-#pointsModal .pt-left .pt-rlist{
+/* La liste des rubriques (peu importe son conteneur) prend tout l'espace */
+#pointsModal .pt-left > .pt-rlist,
+#pointsModal .pt-left > .pt-list,
+#pointsModal .pt-left > div:last-of-type{
   flex:1 1 auto;
   min-height:0;
-  max-height:none;
+  max-height:none !important;
   overflow-y:auto;
 }
 #pointsModal .pt-right{
   display:flex;
   flex-direction:column;
   min-height:0;
+  height:100%;
+  overflow-y:auto;          /* le formulaire de droite scrolle si besoin */
 }
 </style>
 <style id="theme-dsfr">
