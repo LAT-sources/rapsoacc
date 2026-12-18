@@ -1071,6 +1071,17 @@ table.rubriques tbody td{border-bottom-color:#e3e3e3}
   #mAvisAsk .box{background:#fff;border-radius:16px;padding:20px;margin:24px;max-width:320px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.32);font-size:15px}
   #mAvisAsk p{margin:0;color:#3a3a3a}
 }
+
+/* fenêtre « Ajouter/Modifier des points » : étirable à la poignée ; rubriques concernées sans plafond */
+#pointsModal .modal{position:relative}
+#pointsModal .modal.pt-sized{max-width:96vw!important;max-height:96vh!important}
+#pointsModal .modal.pt-sized .modal-body{flex:1;min-height:0}
+#pointsModal .modal.pt-sized .pt-wrap{height:auto;flex:1}
+#pointsModal .modal-footer{padding-right:32px}
+/* rubriques concernées : défilement d'origine (PC et mobile) ; fenêtre étirée = la liste occupe la hauteur disponible */
+#pointsModal .modal.pt-sized .pt-right .pt-rlist{max-height:none;flex:1 1 150px;min-height:150px}
+.pt-resize{position:absolute;right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;z-index:5;touch-action:none;background:linear-gradient(135deg,transparent 0 48%,#000091 48% 56%,transparent 56% 66%,#000091 66% 74%,transparent 74% 84%,#000091 84% 92%,transparent 92%)}
+@media (max-width:720px){.pt-resize{display:none}}
 </style>
 
 </head>
@@ -1246,7 +1257,6 @@ table.rubriques tbody td{border-bottom-color:#e3e3e3}
    ====================================================================== */
 const TREE_DATA = [
 {code:"Ch.2",label:"Chapitre 2 – Lieux ouverts au public",level:1,children:[
-
 /* ================= ART. 2 ================= */
 {code:"A2",label:"Art. 2. Cheminements extérieurs",level:2,sh:"Art.2 Cheminements extérieurs",children:[
   {code:"2.(1)",label:"Nombre",ref:"Art. 2 (1)",level:3,xr:3},
@@ -4149,13 +4159,14 @@ function renderInfoPage(tab){
           <label><input type="checkbox" id="expAnnexes" checked> Inclure les annexes Art. 14 et 19</label>
           <label><input type="checkbox" id="expPages" checked> Afficher le nombre de pages</label>
           <label><input type="checkbox" id="expPoints"> Afficher l'Annexe – Points</label>
+          <label><input type="checkbox" id="expMedia"> Annexer photos et plans (chapitre en fin de rapport)</label>
           <label><input type="checkbox" id="expDesc"> Inclure la Conception - Description</label>
           <label><input type="checkbox" id="expCites" checked> Afficher les renvois d'articles citées</label>
         </div>
         <div class="export-buttons">
           <button id="btnExportPdf" onclick="exportPdf('exportMsg','btnExportPdf')">Imprimer le PDF</button>
           <button id="btnExportExcel" onclick="exportXlsx('exportMsg','btnExportExcel')">Télécharger l'Excel</button>
-          <button id="btnExportMedia" onclick="printMedia()">Photos et plans</button>
+          <button id="btnExportMedia" onclick="printMedia()">Photos et plans (PDF)</button>
           <button id="btnSync" onclick="openSync()">Synchronisation</button>
         </div>
         <div class="export-msg" id="exportMsg"></div>
@@ -4906,10 +4917,10 @@ function downloadBlob(name, blob){
 function readOpts(px){
   if (document.getElementById('expTousArticles')) {
     const all = document.querySelector('input[name=expLignes]:checked').value === 'all';
-    return { toutes: all, tousArticles: all && document.getElementById('expTousArticles').checked, masquerFeuilles: document.getElementById('expMasquer').checked, annexes: document.getElementById('expAnnexes').checked, ecrirePages: document.getElementById('expPages').checked, points: document.getElementById('expPoints').checked, desc: !!(document.getElementById('expDesc') && document.getElementById('expDesc').checked), cites: !(document.getElementById('expCites') && !document.getElementById('expCites').checked) };
+    return { toutes: all, tousArticles: all && document.getElementById('expTousArticles').checked, masquerFeuilles: document.getElementById('expMasquer').checked, annexes: document.getElementById('expAnnexes').checked, ecrirePages: document.getElementById('expPages').checked, points: document.getElementById('expPoints').checked, media: !!(document.getElementById('expMedia') && document.getElementById('expMedia').checked), desc: !!(document.getElementById('expDesc') && document.getElementById('expDesc').checked), cites: !(document.getElementById('expCites') && !document.getElementById('expCites').checked) };
   }
   const g = id => document.getElementById(px + id); const all = document.querySelector('input[name=' + px + 'L]:checked').value === 'all';
-  return { toutes: all, tousArticles: all && g('Tous').checked, masquerFeuilles: g('Hide').checked, annexes: g('Ann').checked, ecrirePages: g('Pages').checked, points: false, desc: false, cites: true };
+  return { toutes: all, tousArticles: all && g('Tous').checked, masquerFeuilles: g('Hide').checked, annexes: g('Ann').checked, ecrirePages: g('Pages').checked, points: false, media: false, desc: false, cites: true };
 }
 function updateOptsUI(px){
   const all = document.querySelector('input[name=' + px + 'L]:checked').value === 'all'; const t = document.getElementById(px + 'Tous'); t.disabled = !all; if (!all) t.checked = false; else if (!t.dataset.touched) t.checked = true;
@@ -5131,6 +5142,13 @@ function pdfDoc(wb, ctx){
     content.push({ text: ' ', fontSize: 0.5, id: id });   // repère : page de début de la section
     nodes.forEach(x => { if (x.absolutePosition) { content.push(x); return; } const m = x.margin || [0, 0, 0, 0]; x.margin = [m[0] + ins, m[1], m[2] + ins, m[3]]; content.push(x); });
   });
+  if (ctx.media && ctx.media.length) {
+    const mins = (avail - PDF_W.other) / 2, id = 'sec_' + secs.length;
+    secs.push({ id: id, label: 'Reportage photos et localisation', art: false, ins: mins });
+    if (content.length) content.push({ text: ' ', fontSize: 1, pageBreak: 'before' });
+    content.push({ text: ' ', fontSize: 0.5, id: id });
+    pdfMediaNodes(ctx.media, PDF_W.other, mins).forEach(x => content.push(x));
+  }
   const starts = ctx.starts;
   const secAt = cp => { let r = null; if (starts) secs.forEach(sx => { if (starts[sx.id] && starts[sx.id] <= cp) r = sx; }); return r || { label: '', art: false, ins: 12 }; };
   return {
@@ -5144,26 +5162,43 @@ function pdfDoc(wb, ctx){
     }
   };
 }
+/* chapitre « Reportage photos et localisation » : une fiche par point (numéro du point en titre) */
+function pdfMediaNodes(cards, W, ins){
+  const nodes = [{ text: 'Reportage photos et localisation', bold: true, fontSize: 14, color: '#000091', margin: [ins, 0, ins, 10] }];
+  cards.forEach(c => {
+    const st = [{ table: { widths: ['*'], body: [[{ text: 'Point ' + c.id + (c.title ? ' – ' + c.title : ''), bold: true, fontSize: 11, fillColor: '#E8ECFF', margin: [5, 3, 5, 3] }]] }, layout: 'noBorders', margin: [0, 0, 0, 5] }];
+    if (c.text) st.push({ text: c.text, fontSize: 9, margin: [0, 0, 0, 6] });
+    if (c.photos.length === 1) st.push({ image: c.photos[0], fit: [W * 0.6, 230], margin: [0, 0, 0, 6] });
+    else if (c.photos.length > 1) { const w = (W - 10) / 2; st.push({ columns: c.photos.map(v => ({ width: w, image: v, fit: [w, 200] })), columnGap: 10, margin: [0, 0, 0, 6] }); }
+    c.plans.forEach(pl => {
+      st.push({ image: pl.img, fit: [W, 300], margin: [0, 2, 0, 2] });
+      st.push({ text: 'Localisation – Point ' + c.id + ' – ' + pl.name, fontSize: 8, color: '#555555', margin: [0, 0, 0, 6] });
+    });
+    nodes.push({ unbreakable: true, stack: st, margin: [ins, 0, ins, 14] });
+  });
+  return nodes;
+}
 function pdfRender(def){ return new Promise((ok, ko) => { try { pdfMake.createPdf(def).getBuffer(b => ok(b)); } catch (e) { ko(e); } }); }
 async function buildPdf(o){
   await ensurePdfMake();
   const f = await fillWorkbook(Object.assign({}, o, { ecrirePages: false }));
   const info = { pageCount: 0, starts: {} };
-  const d1 = pdfDoc(f.wb, { N: '00', info: info, starts: null, writePages: o.ecrirePages !== false });
+  const media = o.media && window.mediaCards ? await window.mediaCards() : null;
+  const d1 = pdfDoc(f.wb, { N: '00', info: info, starts: null, writePages: o.ecrirePages !== false, media: media });
   await pdfRender(d1.def);
   const N = info.pageCount;
-  const d2 = pdfDoc(f.wb, { N: String(N), info: null, starts: info.starts, writePages: o.ecrirePages !== false });
+  const d2 = pdfDoc(f.wb, { N: String(N), info: null, starts: info.starts, writePages: o.ecrirePages !== false, media: media });
   const buffer = await pdfRender(d2.def);
-  return { buffer: buffer, pages: N, arts: f.arts, miss: f.miss, x: f.x };
+  return { buffer: buffer, pages: N, arts: f.arts, miss: f.miss, x: f.x, mediaN: media ? media.length : 0 };
 }
 async function exportPdf(msgId, btnId){
   const msg = el(msgId || 'xlMsg'), go = el(btnId || 'pdfGo');
   go.disabled = true; msg.textContent = 'Génération du PDF…';
   try {
-    const r = await buildPdf(readOpts('pdf'));
+    const opts = readOpts('pdf'); const r = await buildPdf(opts);
     const name = 'RAPSOACC_' + (((reportInfo.affaire || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\-]+/g, '_')) || 'attestation') + '_' + new Date().toISOString().slice(0, 10) + '.pdf';
     downloadBlob(name, new Blob([r.buffer], { type: 'application/pdf' }));
-    msg.innerHTML = '✔ <b>' + esc(name) + '</b> téléchargé (' + r.pages + ' pages).';
+    msg.innerHTML = '✔ <b>' + esc(name) + '</b> téléchargé (' + r.pages + ' pages).' + (opts.media ? (r.mediaN ? ' Reportage photos et localisation : ' + r.mediaN + ' fiche' + (r.mediaN > 1 ? 's' : '') + '.' : ' Aucun point ne comporte de photo ni de localisation : chapitre non ajouté.') : '');
   } catch (e) { msg.innerHTML = '<span style="color:#b71c1c">Échec : ' + esc(e.message || e) + '</span>'; }
   go.disabled = false;
 }
@@ -5800,27 +5835,36 @@ initSommaire();
     }
     return out;
   }
-  window.printMedia = async function(){
-    var pts = points.slice().sort(function(a, b){ return a.id - b.id; }).filter(function(p){ return (p.photos || []).some(Boolean) || locsOf(p).length; });
-    if (!pts.length) { alert('Aucun point ne comporte de photo ni de localisation.'); return; }
-    var w = window.open('', '_blank'); if (!w) { alert('Autorisez les fenêtres pop-up pour imprimer.'); return; }
-    w.document.write('<p style="font:16px Arial;padding:20px">Préparation de la planche…</p>');
-    var h = '';
+  window.mediaCards = async function(){
+    var pts = points.slice().sort(function(a, b){ return a.id - b.id; }).filter(function(p){ return (p.photos || []).some(Boolean) || locsOf(p).length; }), out = [];
     for (var a = 0; a < pts.length; a++) {
       var p = pts[a], ph = [];
       for (var j = 0; j < 2; j++) { var id = (p.photos || [])[j]; if (id) { var v = await window.mediaGet('ph:' + id); if (v) ph.push(v); } }
-      var pls = await plansWithPins(p), tx = (p.text || '').trim();
-      h += '<section><h2>Point ' + p.id + (p.title ? ' – ' + esc(p.title) : '') + '</h2>' + (tx ? '<p>' + esc(tx).replace(/\n/g, '<br>') + '</p>' : '') +
-        (ph.length ? '<div class="ph">' + ph.map(function(v){ return '<img src="' + v + '">'; }).join('') + '</div>' : '') +
-        pls.map(function(pl){ return '<figure><img class="pl" src="' + pl.img + '"><figcaption>Localisation – ' + esc(pl.name) + '</figcaption></figure>'; }).join('') + '</section>';
+      out.push({ id: p.id, title: p.title || '', text: (p.text || '').trim(), photos: ph, plans: await plansWithPins(p) });
     }
-    var head = esc(reportInfo.affaire || 'Photos et plans');
-    w.document.open();
-    w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Photos et plans – ' + head + '</title><style>' +
-      'body{font:13px Arial,sans-serif;color:#161616;margin:18px}h1{font-size:18px;margin:0 0 12px;color:#000091}h2{font-size:15px;margin:0 0 6px}section{break-inside:avoid;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid #ccc}' +
-      '.ph{display:flex;gap:10px}.ph img{width:49%;max-height:300px;object-fit:contain;background:#f3f3f3}figure{margin:10px 0 0}.pl{max-width:100%;max-height:420px;border:1px solid #bbb}figcaption{font-size:11px;color:#555}p{margin:0 0 8px}' +
-      '@media print{body{margin:8mm}}</style></head><body><h1>Photos et plans – ' + head + '</h1>' + h + '</body></html>');
-    w.document.close(); setTimeout(function(){ try { w.focus(); w.print(); } catch (e) {} }, 600);
+    return out;
+  };
+  /* « Photos et plans » : PDF téléchargé (comme « Imprimer le PDF »), sans fenêtre pop-up */
+  window.printMedia = async function(){
+    var msg = el('exportMsg'), btn = el('btnExportMedia');
+    try {
+      if (btn) btn.disabled = true; if (msg) msg.textContent = 'Préparation des photos et plans…';
+      var cards = await window.mediaCards();
+      if (!cards.length) { if (msg) msg.textContent = ''; alert('Aucun point ne comporte de photo ni de localisation.'); return; }
+      await ensurePdfMake();
+      var avail = PDF_PAGE.w - PDF_M.l - PDF_M.r;
+      var buf = await pdfRender({
+        pageSize: 'A4', pageMargins: [PDF_M.l, PDF_M.t, PDF_M.r, PDF_M.b], defaultStyle: { font: 'Roboto', fontSize: 9 },
+        info: { title: 'Reportage photos et localisation', creator: 'ADAPTH' },
+        header: { text: (reportInfo.affaire || '').trim(), fontSize: 8, margin: [PDF_M.l, 24, 0, 0] },
+        footer: function(cp, pc){ return { text: cp + ' / ' + pc, alignment: 'right', fontSize: 8, margin: [0, 10, PDF_M.r, 0] }; },
+        content: pdfMediaNodes(cards, avail, 0)
+      });
+      var name = 'RAPSOACC_Photos_plans_' + (((reportInfo.affaire || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\-]+/g, '_')) || 'dossier') + '_' + new Date().toISOString().slice(0, 10) + '.pdf';
+      downloadBlob(name, new Blob([buf], { type: 'application/pdf' }));
+      if (msg) msg.innerHTML = '✔ <b>' + esc(name) + '</b> téléchargé (' + cards.length + ' fiche' + (cards.length > 1 ? 's' : '') + ').';
+    } catch (e) { if (msg) msg.innerHTML = '<span style="color:#b71c1c">Échec : ' + esc(e.message || e) + '</span>'; }
+    if (btn) btn.disabled = false;
   };
 
   /* ---------- nettoyage, rendu, fichier JSON du dossier ---------- */
@@ -5869,7 +5913,9 @@ initSommaire();
   var CFG_KEY = 'adapth_sync';
   function cfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); } catch (e) { return {}; } }
   function setCfg(c){ try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {} }
-  function relayUrl(c){ var r = String(c.relay || '').trim().replace(/\/+$/, '').replace(/\/sign$/i, '');   /* tolère une adresse saisie avec /sign */ return r || (/^https?:$/.test(location.protocol) ? location.origin : ''); }   /* vide = le relais /sign du même site (Cloudflare Pages) */
+  var DEFAULT_RELAY = 'https://rapsoacc.pages.dev';   /* relais fixe, non affiché */
+  function relayUrlOld(c){ var r = String(c.relay || '').trim().replace(/\/+$/, '').replace(/\/sign$/i, '');   /* tolère une adresse saisie avec /sign */ return r || (/^https?:$/.test(location.protocol) ? location.origin : ''); }   /* vide = le relais /sign du même site (Cloudflare Pages) */
+  function relayUrl(c){ return DEFAULT_RELAY; }
   function dossierId(c){ return String(c.dossier || '').trim().replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 60); }
   function ready(){ var c = cfg(); return !!(relayUrl(c) && String(c.code || '').trim() && dossierId(c)); }
   function upKey(){ return 'adapth_up_' + dossierId(cfg()); }
@@ -5934,13 +5980,12 @@ initSommaire();
   /* ---------- interface ---------- */
   function msg(t, cls){ var m = el('syMsg'); m.className = cls || ''; m.textContent = t; }
   function lock(on){ ['syTest', 'syPush', 'syPull'].forEach(function(i){ el(i).disabled = on; }); }
-  function readFields(){ var c = { relay: el('syRelay').value, code: el('syCode').value, dossier: el('syDossier').value }; setCfg(c); return c; }
+  function readFields(manual){ var o = cfg(), c = { code: el('syCode').value, dossier: el('syDossier').value, dossierAuto: manual ? false : !!o.dossierAuto }; setCfg(c); return c; }
   function build(){
     if (el('syncModal')) return;
     var m = document.createElement('div'); m.id = 'syncModal';
     m.innerHTML = '<div class="sy-card" role="dialog" aria-modal="true"><button type="button" class="sy-close" id="syClose">Fermer</button><h3>Synchronisation</h3>' +
       '<p class="sy-note">Envoie le dossier, les photos et les plans vers le serveur de l’équipe, ou les récupère. Une seule personne modifie un dossier à la fois.</p>' +
-      '<label for="syRelay">Adresse du relais (facultatif)</label><input id="syRelay" type="url" inputmode="url" autocomplete="off" placeholder="Laisser vide : relais de ce site (/sign)">' +
       '<label for="syCode">Code d’équipe</label><input id="syCode" type="password" autocomplete="off">' +
       '<label for="syDossier">Code du dossier (le même pour toute l’équipe)</label><input id="syDossier" type="text" autocomplete="off" placeholder="ex. JB000-26-026">' +
       '<div class="sy-row"><button type="button" class="sy-btn" id="syTest">Tester la connexion</button></div>' +
@@ -5949,16 +5994,17 @@ initSommaire();
     document.body.appendChild(m);
     el('syClose').onclick = function(){ m.classList.remove('open'); };
     m.addEventListener('click', function(e){ if (e.target === m) m.classList.remove('open'); });
-    ['syRelay', 'syCode', 'syDossier'].forEach(function(i){ el(i).addEventListener('input', readFields); });
+    el('syCode').addEventListener('input', function(){ readFields(false); });
+    el('syDossier').addEventListener('input', function(){ readFields(true); });
     el('syTest').onclick = async function(){
-      var c = readFields(); if (!ready()) { msg('Renseignez les trois champs.', 'err'); return; }
+      var c = readFields(); if (!ready()) { msg('Renseignez le code d’équipe et le code du dossier.', 'err'); return; }
       lock(true); msg('Test en cours…');
       try { await sign('get', JSON_KEY()); var r = await fetch(relayUrl(c) + '/'); msg('Relais joignable, code accepté.' + (r.ok ? '' : ''), 'ok'); }
       catch (e) { msg('Échec : ' + e.message, 'err'); }
       lock(false);
     };
     el('syPush').onclick = async function(){
-      readFields(); if (!ready()) { msg('Renseignez les trois champs.', 'err'); return; }
+      readFields(); if (!ready()) { msg('Renseignez le code d’équipe et le code du dossier.', 'err'); return; }
       lock(true);
       try {
         try { saveTabContent(); } catch (e) {}
@@ -5966,6 +6012,7 @@ initSommaire();
         var remote = null; try { remote = await readRemoteJson(); } catch (e) { if (!/refus|lecture/.test(e.message)) throw e; }
         var last = localStorage.getItem(lastKey()) || '';
         if (remote && remote.exportedAt && remote.exportedAt > last && !confirm('Le dossier du serveur a été modifié depuis votre dernière synchronisation (' + new Date(remote.exportedAt).toLocaleString('fr-FR') + ').\nL’écraser avec la version de cet appareil ?')) { msg('Envoi annulé.'); lock(false); return; }
+        await flushDeletes();
         var n = await uploadPending(function(i, t){ msg('Photos et plans : ' + i + ' / ' + t + '…'); });
         var d = payload(); await putBlob(JSON_KEY(), new Blob([JSON.stringify(d)], { type: 'application/json' }), 'application/json');
         localStorage.setItem(lastKey(), d.exportedAt);
@@ -5974,7 +6021,7 @@ initSommaire();
       lock(false);
     };
     el('syPull').onclick = async function(){
-      readFields(); if (!ready()) { msg('Renseignez les trois champs.', 'err'); return; }
+      readFields(); if (!ready()) { msg('Renseignez le code d’équipe et le code du dossier.', 'err'); return; }
       lock(true); msg('Lecture du serveur…');
       try {
         var d = await readRemoteJson();
@@ -5992,7 +6039,9 @@ initSommaire();
   }
   window.openSync = function(){
     build(); var c = cfg();
-    el('syRelay').value = c.relay || ''; el('syCode').value = c.code || ''; el('syDossier').value = c.dossier || (reportInfo && (reportInfo.reference || reportInfo.ref) || '');
+    var auto = String((reportInfo && reportInfo.dossier) || '').trim();   /* N° dossier de Données générales – Affaire */
+    if (auto && (!c.dossier || c.dossierAuto)) { c.dossier = auto; c.dossierAuto = true; setCfg(c); }
+    el('syCode').value = c.code || ''; el('syDossier').value = c.dossier || '';
     msg(''); el('syncModal').classList.add('open');
   };
 
@@ -6003,6 +6052,36 @@ initSommaire();
     try { var b = await getBlob(remoteKey(k)); if (b) { v = await blobToData(b); await kvSet(k, v); upMark(k); return v; } } catch (e) {}
     return null;
   };
+  /* suppression : une image retirée de l'appli est aussi supprimée du bucket (file d'attente si hors ligne) */
+  function delKey(){ return 'adapth_del_' + dossierId(cfg()); }
+  function delList(){ try { return JSON.parse(localStorage.getItem(delKey()) || '[]'); } catch (e) { return []; } }
+  function delSave(a){ try { localStorage.setItem(delKey(), JSON.stringify(a)); } catch (e) {} }
+  var delBusy = false;
+  async function flushDeletes(){
+    if (delBusy || !ready() || !navigator.onLine) return 0;
+    delBusy = true; var done = 0;
+    try {
+      var q = delList(), keep = [];
+      for (var i = 0; i < q.length; i++) {
+        try {
+          var url = await sign('delete', remoteKey(q[i])), r = await fetch(url, { method: 'DELETE' });
+          if (r.ok || r.status === 404) done++; else keep.push(q[i]);
+        } catch (e) { keep.push(q[i]); }
+      }
+      delSave(delList().filter(function(k){ return q.indexOf(k) < 0; }).concat(keep));
+    } finally { delBusy = false; }
+    return done;
+  }
+  window.syncFlushDeletes = flushDeletes;
+  var _md = window.mediaDel;
+  window.mediaDel = async function(k){
+    var r = await _md(k);
+    if (/^(ph|pl):/.test(k)) {
+      try { var u = upSet(); delete u[k]; localStorage.setItem(upKey(), JSON.stringify(u)); } catch (e) {}
+      if (dossierId(cfg())) { var q = delList(); if (q.indexOf(k) < 0) { q.push(k); delSave(q); } flushDeletes().catch(function(){}); }
+    }
+    return r;
+  };
   /* envoi automatique en arrière-plan des nouvelles images */
   var _mp = window.mediaPut, timer = null;
   window.mediaPut = async function(k, v){
@@ -6010,7 +6089,30 @@ initSommaire();
     if (/^(ph|pl):/.test(k) && ready()) { clearTimeout(timer); timer = setTimeout(function(){ if (navigator.onLine) uploadPending().catch(function(){}); }, 1500); }
     return r;
   };
-  window.addEventListener('online', function(){ if (ready()) uploadPending().catch(function(){}); });
+  window.addEventListener('online', function(){ if (ready()) { flushDeletes().catch(function(){}); uploadPending().catch(function(){}); } });
+  if (ready()) flushDeletes().catch(function(){});
+})();
+</script>
+<script>
+/* Fenêtre « Ajouter/Modifier des points » : étirable à la poignée (coin bas-droit), taille mémorisée */
+(function(){
+  var KEY = 'adapth_ptwin', m = document.querySelector('#pointsModal .modal'); if (!m) return;
+  var h = document.createElement('div'); h.className = 'pt-resize'; h.title = 'Étirer la fenêtre'; m.appendChild(h);
+  var size = null; try { size = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  function lim(w, hh){ return { w: Math.max(620, Math.min(w, innerWidth - 24)), h: Math.max(400, Math.min(hh, innerHeight - 24)) }; }
+  function apply(){
+    if (innerWidth <= 720 || !size) { m.classList.remove('pt-sized'); m.style.width = ''; m.style.height = ''; return; }
+    var s = lim(size.w, size.h); m.classList.add('pt-sized'); m.style.width = s.w + 'px'; m.style.height = s.h + 'px';
+  }
+  apply(); window.addEventListener('resize', apply);
+  var st = null;
+  h.addEventListener('pointerdown', function(e){ e.preventDefault(); h.setPointerCapture(e.pointerId); st = { x: e.clientX, y: e.clientY, w: m.offsetWidth, h: m.offsetHeight }; });
+  h.addEventListener('pointermove', function(e){   /* fenêtre centrée : on double l'écart pour que la poignée suive le doigt / la souris */
+    if (!st) return; size = lim(st.w + 2 * (e.clientX - st.x), st.h + 2 * (e.clientY - st.y)); apply();
+  });
+  function end(){ if (!st) return; st = null; try { localStorage.setItem(KEY, JSON.stringify(size)); } catch (e) {} }
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+  h.addEventListener('dblclick', function(){ size = null; try { localStorage.removeItem(KEY); } catch (e) {} apply(); });   /* double-clic : taille d'origine */
 })();
 </script>
 </body>
